@@ -372,6 +372,11 @@ public abstract class CraftEntity implements org.bukkit.entity.Entity {
 
 	@Override
 	public void setVelocity(Vector vel) {
+		// FalchusSpigot start - fix SPIGOT-3283
+		Preconditions.checkArgument(vel != null, "velocity");
+        vel.checkFinite();
+		// FalchusSpigot end
+
 		// Paper start - warn server owners when plugins try to set super high
 		// velocities
 		if (PaperSpigotConfig.warnForExcessiveVelocity) {
@@ -410,6 +415,11 @@ public abstract class CraftEntity implements org.bukkit.entity.Entity {
 
 	@Override
 	public boolean teleport(Location location, TeleportCause cause) {
+		// FalchusSpigot start - fix SPIGOT-3283
+		Preconditions.checkArgument(location != null, "location");
+		location.checkFinite();
+		// FalchusSpigot end
+
 		if (entity.passenger != null || entity.dead) {
 			return false;
 		}
