@@ -726,11 +726,24 @@ public class Vector implements Cloneable, ConfigurationSerializable {
 		return new BlockVector(x, y, z);
 	}
 
-	/**
-	 * Get the threshold used for equals().
-	 *
-	 * @return The epsilon.
-	 */
+    // FalchusSpigot start - SPIGOT-3283
+    /**
+     * Checks if each component of the Vector is finite.
+     *
+     * @throws IllegalArgumentException if any component is not finite
+     */
+    public void checkFinite() throws IllegalArgumentException {
+        NumberConversions.checkFinite(x, "x not finite");
+        NumberConversions.checkFinite(y, "y not finite");
+        NumberConversions.checkFinite(z, "z not finite");
+    }
+    // FalchusSpigot end
+
+    /**
+     * Get the threshold used for equals().
+     *
+     * @return The epsilon.
+     */
 	public static double getEpsilon() {
 		return epsilon;
 	}
