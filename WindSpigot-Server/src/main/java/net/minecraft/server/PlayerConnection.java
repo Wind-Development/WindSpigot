@@ -1958,7 +1958,7 @@ public class PlayerConnection implements PacketListenerPlayIn, IUpdatePlayerList
 				} else if (packetplayinwindowclick.f() == 3) {
 					if (packetplayinwindowclick.c() == 2) {
 						click = ClickType.MIDDLE;
-						if (packetplayinwindowclick.b() == -999) {
+						if (packetplayinwindowclick.b() < 0) { // FalchusSpigot - fix AIOOBE
 							action = InventoryAction.NOTHING;
 						} else {
 							Slot slot = this.player.activeContainer.getSlot(packetplayinwindowclick.b());
