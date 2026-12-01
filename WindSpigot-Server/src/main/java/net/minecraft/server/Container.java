@@ -108,6 +108,11 @@ public abstract class Container {
 	}
 
 	public Slot getSlot(int i) {
+		// FalchusSpigot start - fix AIOOBE
+		if (i < 0 || c.isEmpty()) {
+			return null;
+		}
+        // FalchusSpigot end
 		final int lastIndex = this.c.size() - 1;
 		if (i > lastIndex) {
 			i = lastIndex;
@@ -146,7 +151,7 @@ public abstract class Container {
 					}
 					break;
 				case 1:
-					Slot slot = i < this.c.size() ? this.c.get(i) : null; // Paper - Ensure drag in bounds
+					Slot slot = (i >= 0 && i < this.c.size()) ? this.c.get(i) : null; // Paper - Ensure drag in bounds // FalchusSpigot - fix AIOOBE
 					if (slot != null && a(slot, playerinventory.getCarried(), true)
 							&& slot.isAllowed(playerinventory.getCarried())
 							&& playerinventory.getCarried().count > this.h.size() && this.b(slot)) {

@@ -1918,8 +1918,10 @@ public class PlayerConnection implements PacketListenerPlayIn, IUpdatePlayerList
 				} else if (packetplayinwindowclick.f() == 2) {
 					if (packetplayinwindowclick.c() >= 0 && packetplayinwindowclick.c() < 9) {
 						click = ClickType.NUMBER_KEY;
-						Slot clickedSlot = this.player.activeContainer.getSlot(packetplayinwindowclick.b());
-						if (clickedSlot.isAllowed(player)) {
+						Slot clickedSlot = packetplayinwindowclick.b() < 0 // FalchusSpigot - fix AIOOBE
+                                ? null
+								: player.activeContainer.getSlot(packetplayinwindowclick.b());
+						if (clickedSlot != null && clickedSlot.isAllowed(player)) {
 							ItemStack hotbar = this.player.inventory.getItem(packetplayinwindowclick.c());
 							boolean canCleanSwap = hotbar == null
 									|| (clickedSlot.inventory == player.inventory && clickedSlot.isAllowed(hotbar)); // the
@@ -1956,7 +1958,7 @@ public class PlayerConnection implements PacketListenerPlayIn, IUpdatePlayerList
 				} else if (packetplayinwindowclick.f() == 3) {
 					if (packetplayinwindowclick.c() == 2) {
 						click = ClickType.MIDDLE;
-						if (packetplayinwindowclick.b() == -999) {
+						if (packetplayinwindowclick.b() < 0) { // FalchusSpigot - fix AIOOBE
 							action = InventoryAction.NOTHING;
 						} else {
 							Slot slot = this.player.activeContainer.getSlot(packetplayinwindowclick.b());
