@@ -314,6 +314,11 @@ public abstract class Entity implements ICommandListener {
 	}
 
 	public void setPosition(double d0, double d1, double d2) {
+		// FalchusSpigot start - fix SPIGOT-3283
+		if (!Double.isFinite(d0) || !Double.isFinite(d1) || !Double.isFinite(d2)) {
+			return;
+		}
+		// FalchusSpigot end
 		this.locX = d0;
 		this.locY = d1;
 		this.locZ = d2;
@@ -1344,6 +1349,11 @@ public abstract class Entity implements ICommandListener {
 	}
 
 	public void g(double d0, double d1, double d2) {
+		// FalchusSpigot start - fix SPIGOT-3283
+		if (!Double.isFinite(d0) || !Double.isFinite(d1) || !Double.isFinite(d2)) {
+			return;
+		}
+		// FalchusSpigot end
 		this.motX += d0;
 		this.motY += d1;
 		this.motZ += d2;
@@ -1423,6 +1433,12 @@ public abstract class Entity implements ICommandListener {
 
 	public void e(NBTTagCompound nbttagcompound) {
 		try {
+			// FalchusSpigot start - fix SPIGOT-3283
+			if (!Double.isFinite(motX)) motX = 0.0D;
+			if (!Double.isFinite(motY)) motY = 0.0D;
+			if (!Double.isFinite(motZ)) motZ = 0.0D;
+			// FalchusSpigot end
+
 			nbttagcompound.set("Pos", this.a(new double[] { this.locX, this.locY, this.locZ }));
 			nbttagcompound.set("Motion", this.a(new double[] { this.motX, this.motY, this.motZ }));
 
@@ -1490,6 +1506,12 @@ public abstract class Entity implements ICommandListener {
 			this.motX = nbttaglist1.d(0);
 			this.motY = nbttaglist1.d(1);
 			this.motZ = nbttaglist1.d(2);
+
+			// FalchusSpigot start - fix SPIGOT-3283
+			if (!Double.isFinite(motX)) motX = 0.0D;
+			if (!Double.isFinite(motY)) motY = 0.0D;
+			if (!Double.isFinite(motZ)) motZ = 0.0D;
+			// FalchusSpigot end
 
 			/*
 			 * CraftBukkit start - Moved section down if (Math.abs(this.motX) > 10.0D) {
