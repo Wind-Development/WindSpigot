@@ -229,6 +229,7 @@ See the patches list below.
 [FalchusSpigot-????] Improve NetworkManager
 [FalchusSpigot-????] Add FastNetworkManager
 [FalchusSpigot-????] Async knockback
+[FalchusSpigot-????] Fix SPIGOT-3283
 [FalchusSpigot-????] Better enderpearls
 
 [DashSpigot-0033] Fix SPIGOT-1746: Tile entities may not always tick

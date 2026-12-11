@@ -598,6 +598,11 @@ public class CraftPlayer extends CraftHumanEntity implements Player {
 
 	@Override
 	public boolean teleport(Location location, PlayerTeleportEvent.TeleportCause cause) {
+		// FalchusSpigot start - fix SPIGOT-3283
+		Preconditions.checkArgument(location != null, "location");
+		location.checkFinite();
+		// FalchusSpigot end
+
 		EntityPlayer entity = getHandle();
 
 		if (getHealth() == 0 || entity.dead) {

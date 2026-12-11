@@ -3,6 +3,7 @@ package org.bukkit.util;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Random;
+import java.util.concurrent.ThreadLocalRandom;
 
 import org.bukkit.Location;
 import org.bukkit.World;
@@ -18,8 +19,6 @@ import org.bukkit.configuration.serialization.SerializableAs;
 @SerializableAs("Vector")
 public class Vector implements Cloneable, ConfigurationSerializable {
 	private static final long serialVersionUID = -2657651106777219169L;
-
-	private static Random random = new Random();
 
 	/**
 	 * Threshold for fuzzy equals().
@@ -727,11 +726,24 @@ public class Vector implements Cloneable, ConfigurationSerializable {
 		return new BlockVector(x, y, z);
 	}
 
-	/**
-	 * Get the threshold used for equals().
-	 *
-	 * @return The epsilon.
-	 */
+    // FalchusSpigot start - SPIGOT-3283
+    /**
+     * Checks if each component of the Vector is finite.
+     *
+     * @throws IllegalArgumentException if any component is not finite
+     */
+    public void checkFinite() throws IllegalArgumentException {
+        NumberConversions.checkFinite(x, "x not finite");
+        NumberConversions.checkFinite(y, "y not finite");
+        NumberConversions.checkFinite(z, "z not finite");
+    }
+    // FalchusSpigot end
+
+    /**
+     * Get the threshold used for equals().
+     *
+     * @return The epsilon.
+     */
 	public static double getEpsilon() {
 		return epsilon;
 	}
@@ -764,6 +776,7 @@ public class Vector implements Cloneable, ConfigurationSerializable {
 	 * @return A random vector.
 	 */
 	public static Vector getRandom() {
+		Random random = ThreadLocalRandom.current(); // FalchusSpigot
 		return new Vector(random.nextDouble(), random.nextDouble(), random.nextDouble());
 	}
 
