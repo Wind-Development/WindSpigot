@@ -1005,29 +1005,8 @@ public abstract class EntityLiving extends Entity {
 			this.motZ -= z / magnitude * horizontal;
 						
 			// WindSpigot start - knockback addition config
-			double addHorizontalX = kb.getAddHorizontal();
-			double addHorizontalZ = kb.getAddHorizontal();
-
-			if (motX < 0) {
-				addHorizontalX = -addHorizontalX;
-			}
-			if (motZ < 0) {
-				addHorizontalZ = -addHorizontalZ;
-			}
-			
-			if (motX > motZ) {
-				double zXRatio = Math.abs(z) / Math.abs(x);
-				motX += addHorizontalX;
-				motZ += addHorizontalZ * zXRatio;
-			} else if (motZ > motX) {
-				double xZRatio = Math.abs(x) / Math.abs(z);			
-				motX += addHorizontalX * xZRatio;
-				motZ += addHorizontalZ;
-			} else {
-				motX += addHorizontalX;
-				motZ += addHorizontalZ;			
-			}
-			
+			motX -= x / magnitude * kb.getAddHorizontal();
+			motZ -= z / magnitude * kb.getAddHorizontal();
 			motY += kb.getAddVertical();
 			// WindSpigot end
 			
