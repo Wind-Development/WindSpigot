@@ -178,6 +178,20 @@ public class CraftPlayer extends CraftHumanEntity implements Player {
 		}
 	}
 
+    // PandaSpigot start - Backport NetworkClient
+    @Override
+    public int getProtocolVersion() {
+        if (getHandle().playerConnection == null) return -1;
+        return getHandle().playerConnection.networkManager.protocolVersion;
+    }
+
+    @Override
+    public InetSocketAddress getVirtualHost() {
+        if (getHandle().playerConnection == null) return null;
+        return getHandle().playerConnection.networkManager.virtualHost;
+    }
+    // PandaSpigot end
+
 	@Override
 	public double getEyeHeight() {
 		return getEyeHeight(false);

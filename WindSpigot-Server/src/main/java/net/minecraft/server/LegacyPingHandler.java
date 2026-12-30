@@ -2,8 +2,9 @@ package net.minecraft.server;
 
 import java.net.InetSocketAddress;
 
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import com.destroystokyo.paper.event.server.PaperServerListPingEvent;
+import com.destroystokyo.paper.network.PaperLegacyStatusClient;
+import com.destroystokyo.paper.network.PaperNetworkClient;
 
 import com.google.common.base.Charsets;
 
@@ -14,7 +15,6 @@ import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelInboundHandlerAdapter;
 
 public class LegacyPingHandler extends ChannelInboundHandlerAdapter {
-	private static final Logger a = LogManager.getLogger();
 	private ServerConnection b;
 
 	public LegacyPingHandler(ServerConnection var1) {
@@ -30,48 +30,44 @@ public class LegacyPingHandler extends ChannelInboundHandlerAdapter {
 			if (var3.readUnsignedByte() == 254) {
 				InetSocketAddress var5 = (InetSocketAddress) var1.channel().remoteAddress();
 				MinecraftServer var6 = this.b.d();
-				int var7 = var3.readableBytes();
-				String var8;
-				switch (var7) {
+				int protocol;
+				InetSocketAddress virtualHost = null;
+				switch (var3.readableBytes()) {
 				case 0:
-					a.debug("Ping: (<1.3.x) from {}:{}", new Object[] { var5.getAddress(), var5.getPort() });
-					var8 = String.format("%s§%d§%d", var6.getMotd(), var6.I(), var6.J());
-					this.a(var1, this.a(var8));
+					protocol = 39;
 					break;
 				case 1:
 					if (var3.readUnsignedByte() != 1) {
 						return;
 					}
-
-					a.debug("Ping: (1.4-1.5.x) from {}:{}", new Object[] { var5.getAddress(), var5.getPort() });
-					var8 = String.format("§1\u0000%d\u0000%s\u0000%s\u0000%d\u0000%d", 127, var6.getVersion(),
-							var6.getMotd(), var6.I(), var6.J());
-					this.a(var1, this.a(var8));
+					protocol = 61;
 					break;
 				default:
-					boolean var23 = var3.readUnsignedByte() == 1;
-					var23 &= var3.readUnsignedByte() == 250;
-					var23 &= "MC|PingHost"
-							.equals(new String(var3.readBytes(var3.readShort() * 2).array(), Charsets.UTF_16BE));
-					int var9 = var3.readUnsignedShort();
-					var23 &= var3.readUnsignedByte() >= 73;
-					var23 &= 3 + var3.readBytes(var3.readShort() * 2).array().length + 4 == var9;
-					var23 &= var3.readInt() <= 65535;
-					var23 &= var3.readableBytes() == 0;
-					if (!var23) {
+					if (var3.readUnsignedByte() != 1 || var3.readUnsignedByte() != 250) {
 						return;
 					}
-
-					a.debug("Ping: (1.6) from {}:{}", new Object[] { var5.getAddress(), var5.getPort() });
-					String var10 = String.format("§1\u0000%d\u0000%s\u0000%s\u0000%d\u0000%d", 127, var6.getVersion(),
-							var6.getMotd(), var6.I(), var6.J());
-					ByteBuf var11 = this.a(var10);
-
-					try {
-						this.a(var1, var11);
-					} finally {
-						var11.release();
+					String channel = var3.readCharSequence(var3.readUnsignedShort() * 2, Charsets.UTF_16BE).toString();
+					if (!"MC|PingHost".equals(channel) || var3.readUnsignedShort() != var3.readableBytes()) {
+						return;
 					}
+					protocol = var3.readUnsignedByte();
+					String host = var3.readCharSequence(var3.readUnsignedShort() * 2, Charsets.UTF_16BE).toString();
+					int port = var3.readInt();
+					if (protocol < 73 || port < 0 || port > 65535 || var3.isReadable()) {
+						return;
+					}
+					virtualHost = PaperNetworkClient.prepareVirtualHost(host, port);
+				}
+
+				PaperServerListPingEvent event = PaperLegacyStatusClient.processRequest(var6, var5, protocol, virtualHost);
+				if (event == null) {
+					var1.close();
+				} else {
+					String reply = protocol == 39
+							? String.format("%s§%d§%d", PaperLegacyStatusClient.getUnformattedMotd(event), event.getNumPlayers(), event.getMaxPlayers())
+							: String.format("§1\u0000%d\u0000%s\u0000%s\u0000%d\u0000%d", event.getProtocolVersion(),
+									event.getVersion(), PaperLegacyStatusClient.getMotd(event), event.getNumPlayers(), event.getMaxPlayers());
+					this.a(var1, this.a(reply));
 				}
 
 				var3.release();

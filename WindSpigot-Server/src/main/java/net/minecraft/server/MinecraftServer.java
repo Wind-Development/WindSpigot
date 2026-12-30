@@ -919,7 +919,7 @@ public abstract class MinecraftServer extends IAsyncTaskHandlerReentrant<TickTas
 		if (i - this.X >= 5000000000L) {
 			this.X = i;
 			this.r.setPlayerSample(new ServerPing.ServerPingPlayerSample(this.J(), this.I()));
-			GameProfile[] agameprofile = new GameProfile[Math.min(this.I(), 12)];
+			GameProfile[] agameprofile = new GameProfile[Math.min(this.I(), Math.max(0, org.spigotmc.SpigotConfig.playerSample))];
 			int j = MathHelper.nextInt(ThreadLocalRandom.current(), 0, this.I() - agameprofile.length); // FalchusSpigot - ThreadLocalRandom
 
 			for (int k = 0; k < agameprofile.length; ++k) {

@@ -134,6 +134,11 @@ public class UserCache {
 			this.c(); // Spigot - skip saving if disabled
 	}
 
+	public GameProfile getProfileIfCached(String name) {
+		UserCacheEntry entry = this.c.get(name.toLowerCase(Locale.ROOT));
+		return entry == null ? null : entry.a();
+	}
+
 	public GameProfile getProfile(String s) {
 		String s1 = s.toLowerCase(Locale.ROOT);
 		UserCache.UserCacheEntry usercache_usercacheentry = this.c.get(s1);

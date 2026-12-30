@@ -77,6 +77,10 @@ public class NetworkManager extends SimpleChannelInboundHandler<Packet> {
 		return this.o;
 	} // Nacho - OBFHELPER
 
+    // PandaSpigot start - Backport NetworkClient
+    public int protocolVersion;
+    public java.net.InetSocketAddress virtualHost;
+    // PandaSpigot end
 	private boolean p;
 
 	public boolean isDisconnectionHandled() {
