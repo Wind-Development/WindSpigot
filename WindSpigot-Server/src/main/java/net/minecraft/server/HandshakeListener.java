@@ -25,6 +25,10 @@ public class HandshakeListener implements PacketHandshakingInListener {
 
 	@Override
 	public void a(PacketHandshakingInSetProtocol packethandshakinginsetprotocol) {
+        // PandaSpigot start - Backport NetworkClient
+        this.b.protocolVersion = packethandshakinginsetprotocol.b();
+        this.b.virtualHost = com.destroystokyo.paper.network.PaperNetworkClient.prepareVirtualHost(packethandshakinginsetprotocol.hostname, packethandshakinginsetprotocol.port);
+        // PandaSpigot end
 		switch (packethandshakinginsetprotocol.a()) {
 		case LOGIN: {
 			this.b.a(EnumProtocol.LOGIN);
